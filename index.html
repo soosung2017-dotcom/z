@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang='ko'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<title>골프 머니 계산기 - 모바일 버전</title>
+<style>
+body { font-family: Arial; background:#f6f6f6; margin:0; padding:10px; }
+h2 { text-align:center; }
+.card { background:white; border-radius:10px; padding:12px; margin-bottom:10px; }
+label { font-weight:bold; display:block; margin-top:8px; }
+input, select { width:100%; font-size:18px; padding:8px; margin-top:4px; }
+button { width:48%; padding:12px; font-size:18px; margin-top:10px; }
+.row { display:flex; justify-content:space-between; gap:10px; }
+.player-box { border:2px solid #aaa; border-radius:10px; padding:10px; margin-top:8px; }
+.skinwin { background:#c08dff; }
+</style>
+</head>
+
+<body>
+
+<h2>⛳ 모바일 골프 머니 계산기</h2>
+
+<div class='card'>
+<label>플레이어 수</label>
+<select id="players">
+  <option value="2">2명</option>
+  <option value="3">3명</option>
+  <option value="4" selected>4명</option>
+  <option value="5">5명</option>
+</select>
+
+<label>기본 타당 ($)</label>
+<input id="rate" value="2">
+
+<label>버디 ($)</label>
+<input id="birdie" value="5">
+
+<label>이글 ($)</label>
+<input id="eagle" value="20">
+
+<label>스킨 ($)</label>
+<input id="skin" value="2">
+
+<label>스킨 최대홀</label>
+<input id="maxSkin" value="3">
+
+<label>스킨 배판</label>
+<select id="carry">
+<option value="1" selected>ON</option>
+<option value="0">OFF</option>
+</select>
+</div>
+
+<div class="card">
+<h3>현재 홀 입력</h3>
+<label>홀 번호</label>
+<input id="hole" value="1">
+
+<label>파</label>
+<input id="par" value="4">
+
+<div id="playersArea"></div>
+
+<button onclick="calc()">계산</button>
+<button onclick="resetGame()">리셋</button>
+</div>
+
+<div class="card">
+<h3>결과</h3>
+<div id="result"></div>
+</div>
+
+<script>
+let data = [];
+
+function buildPlayers(){
+  const n = parseInt(players.value);
+  playersArea.innerHTML = "";
+  data = []
+  for(let i=0;i<n;i++){
+    playersArea.innerHTML += `<label>Player ${i+1} 타수</label><input id="p${i}">`
+    data.push(0)
+  }
+}
+
+players.onchange = buildPlayers;
+buildPlayers();
+
+function calc(){
+  const n = parseInt(players.value)
+  const rate = Number(rateInput.value || 2)
+}
+
+function calc(){
+  const n = parseInt(players.value);
+  const rateV = Number(rate.value);
+  const birdieV = Number(birdie.value);
+  const eagleV = Number(eagle.value);
+  const skinV = Number(skin.value);
+  const parV = Number(par.value);
+  
+  let scores = [];
+  for(let i=0;i<n;i++){
+    const s = Number(document.getElementById("p"+i).value);
+    scores.push(s);
+  }
+
+  const min = Math.min(...scores);
+  const winner = scores.indexOf(min);
+
+  let money = new Array(n).fill(0);
+
+  for(let i=0;i<n;i++){
+    for(let j=i+1;j<n;j++){
+      const d = scores[i] - scores[j];
+      if(d>0){
+        money[i] -= d*rateV;
+        money[j] += d*rateV;
+      }else if(d<0){
+        money[i] += Math.abs(d)*rateV;
+        money[j] -= Math.abs(d)*rateV;
+      }
+    }
+  }
+
+  scores.forEach((s,i)=>{
+    if(s === parV-1){
+      money[i]+= birdieV*(n-1);
+      for(let j=0;j<n;j++) if(j!==i) money[j]-=birdieV;
+    }
+    if(s<=parV-2){
+      money[i]+= eagleV*(n-1);
+      for(let j=0;j<n;j++) if(j!==i) money[j]-=eagleV;
+    }
+  })
+
+  let out = "";
+  for(let i=0;i<n;i++){
+    out += `Player ${i+1}: $${money[i]}<br>`;
+  }
+  result.innerHTML = out;
+}
+
+function resetGame(){
+  location.reload();
+}
+</script>
+
+</body>
+</html>
